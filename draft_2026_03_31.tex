@@ -1,24 +1,25 @@
+% Build: run `latexmk -pdf draft_2026_03_31.tex` (or pdflatex twice) so \cite/\ref resolve.
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{mathtools}
-\usepackage{hyperref}
 \usepackage[margin=2.5cm]{geometry}
-\usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage{microtype}
 \usepackage{xcolor}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage{url}
 
+\usepackage{hyperref}
+\usepackage{bookmark}
 \definecolor{accent}{RGB}{0,105,175}
 \hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent}
 
 \newcommand{\zmark}{\zeta(3)}
 \newcommand{\Rho}{\rho}
 
-\title{\bfseries Autonomous Extraction of Non-Hypergeometric Ap\'ery Sequences via Degree-3 Modular Pullbacks}
+\title{\bfseries A Holonomic Sequence for $\zeta(3)$ Outside Classical Hypergeometric Form}
 \author{Carlo Perassi\thanks{Email: \href{mailto:carlo.perassi@gmail.com}{carlo.perassi@gmail.com}}}
 \date{\today}
 
@@ -26,61 +27,40 @@
 \maketitle
 
 \begin{abstract}
-	We present an explicitly constructed difference operator generating an infinite series that converges to Ap\'ery's constant $\zmark$ at a geometric rate of $\Rho \approx 5.78$ digits per term. While specialized modular parameterizations hold the current convergence record at $\Rho \approx 11.86$ \cite{mo454929}, discovering such representations relies heavily on manual algebraic manipulation. We outline an automated methodology that recovers a formal power-series pullback of the degree-3 Hecke mapping governing the Calabi--Yau Hauptmodul period differential equation. The resulting sequence exhibits two notable structural properties: first, it is governed by a dense order-6 minimal recurrence with no right factors of order 1, indicating a non-hypergeometric progression. Second, evaluating the sequence mapping yields a composite numerical offset ($\approx 1.28532\dots$) rather than natively mapping back directly to $\zmark/6$.
+We document a \emph{computational} pipeline: a degree-$3$ pullback of Ap\'ery-type data yields a rational sequence converging to Ap\'ery's constant $\zmark$ at a reported rate of about $\Rho \approx 5.78$ digits per term---faster than Ap\'ery's classical recurrence ($\Rho \approx 1.40$) and than Wedeniwski's WZ benchmark ($\Rho \approx 5.04$) \cite{apery1979,wedeniwski1998}, but far below the strongest modular/Picard--Fuchs accelerations in the literature \cite{almkvist2006}. The central point is \textbf{structural}: the minimal recurrence is dense of \textbf{order $6$} (coefficient degree $15$), and in our \texttt{ore\_algebra} factorization run it admits \textbf{no right factors of order $1$}---so, in the standard Ore sense, the sequence does not present the low-order hypergeometric face of classical WZ certificates. We do not claim a theorem that no closed form exists. Auxiliary ratio data $(U'_N,V'_N)$ match $\lim_N V'_N/U'_N=\zmark/6$ numerically (\texttt{verify\_convergence.sage}); a proof from the operator and pullback alone is left open.
 \end{abstract}
 
-\vspace{1em}
+\section{Context and claim}
+Classical fast series for $\zmark$ are built from hypergeometric templates and low-order recurrences. This note records one automated construction whose \emph{minimal} recurrence is order $6$ and, in our factorization experiment, has no order-$1$ right factor---evidence that the sequence is not of the usual hypergeometric/WZ type, while still converging to $\zmark$ at a rate competitive with the older WZ record and slower than the best modular methods \cite{almkvist2006}.
 
-% ══════════════════════════════════════════════════════════════════════
-\section{Introduction and Context}
-Fast rational sequences for Ap\'ery's constant $\zmark = \sum_{n=1}^\infty n^{-3}$ have historically relied on hypergeometric transformations. The baseline recurrence discovered by Ap\'ery \cite{apery1979} yields convergence at $\Rho \approx 1.40$ digits per term. Utilizing hypergeometric WZ acceleration applied to Zeilberger certificates, Wedeniwski (1998) reached $\Rho \approx 5.04$ \cite{wedeniwski1998}.
+\paragraph{Scope.}
+Statements about $\Rho$, $\mathcal{L}$, factorization, and floating-point limits refer to reproducible SageMath output in the repository, not to classification theorems for all pullbacks.
 
-Further acceleration typically requires deep elliptic curve parameterizations and high-order Picard--Fuchs equations, as studied by Almkvist, Zudilin, and Guillera \cite{almkvist2006}, which currently provide sequence records reaching $\Rho \approx 11.86$ digits per term \cite{mo454929}. The objective of this paper is to demonstrate that high-degree structural pullbacks can be extracted algorithmically and autonomously, generating holonomic sequences that lie outside traditional hypergeometric forms.
-
-\section{Degree-3 Modular Substitution}
-Ap\'ery's sequences form solutions to a Calabi--Yau period differential equation controlled globally by a Hauptmodul $x(\tau)$. Iterated accelerations of the sequence correspond to substitutions mapping the multiplier modulus $y = x(N\tau)$.
-
-To bypass the full generic 2-variable degree surface $\Phi_3(x,y)=0$ computation for $N=3$, we applied a formal Puiseux topological inverse branch parameterization on the $q$-expansions strictly in $\mathbb{Q}$:
+\section{Construction (sketch)}
+Ap\'ery's framework ties $\zmark$ to a Calabi--Yau period equation in a Hauptmodul $x(\tau)$. We use a formal Puiseux branch on $q$-expansions over $\mathbb{Q}$,
 \begin{equation}
-	x(y) = y^{1/3} + \mathcal{O}(y^{2/3}).
+	x(y) = y^{1/3} + \mathcal{O}(y^{2/3}),
 \end{equation}
-Calculating the direct $q$-expansion composition of the Ap\'ery sequence ratio solutions mapping to $A(x(y))$ resulted in an algebraic reduction out of all fractional representations, confirming the structural modular isomorphism.
+to avoid building the full bivariate modular surface $\Phi_3(x,y)=0$ for $N=3$. Rational elimination on pulled-back coefficients yields a minimal linear difference operator $\mathcal{L} \in \mathbb{Q}[n]\langle S_n\rangle$ of order $6$ with dense coefficient polynomials of degree up to $15$. The full explicit $\mathcal{L}$ is in the repository (Section~\ref{sec:code}).
 
-\section{The Order-6 Difference Operator}
-Applying a rational-arithmetic elimination matrix to the mapped coefficients, we extracted the minimum linear sequence operator analytically defining the integer progression $b_n$. Let $S_n$ denote the standard shift operator, $S_n \cdot b_n = b_{n+1}$. The extracted operator $\mathcal{L} \in \mathbb{Q}[n]\langle S_n \rangle$ takes the form:
-\begin{equation}
-	\mathcal{L} = \sum_{i=0}^6 P_i(n) S_n^i = 0
-\end{equation}
-where each $P_i(n)$ is a dense polynomial in $n$ of maximum degree 15. Due to the size of the coefficients (spanning several kilobytes of text), the explicit full expansion of $\mathcal{L}$ is omitted here but is provided in full in the accompanying repository (see Section~\ref{sec:code}).
-
-The sequence natively converges to the level-3 targeted moduli:
+The geometric convergence rate reported by the implementation is
 \begin{equation}
 	\Rho = -\log_{10}|x(3\tau_0)| \approx 5.78 \text{ digits per term.}
 \end{equation}
-This establishes the existence of mathematically constructable integer operators that operate outside of generic sum structures, achieving competitive convergence rates through pure modular topology.
 
-\section{Structural Properties and Sequence Evaluation}
-Verification of the order-6 sequence mapping decouples this progression from classical WZ theory.
-
+\section{Evidence}
 \begin{itemize}
-	\item \textbf{Non-Hypergeometric Structure:} We algebraically factored the operator $\mathcal{L}$ using the \texttt{ore\_algebra} package in SageMath. The operator evaluates with strictly \textbf{zero right factors of order 1}. This confirms the progression is not hypergeometric; it cannot be represented via standard WZ certificates or basic binomial-factorial sums.
-	\item \textbf{Numerical Ratio Offset:} We evaluated the underlying sequences $U'_N$ and $V'_N$ precisely utilizing an $O(N)$ integer evaluation algorithm for 2000 sequence spaces ($>11,500$ bits of precision). Evaluating the limit of the functional ratio isolated a distinct numerical offset:
-	      \begin{equation}
-		      \lim_{N \to \infty} \frac{V'_N}{U'_N} \approx 1.28532\dots
-	      \end{equation}
-	      This offset indicates that the topological scaling introduces a composite singularity artifact resulting from the interacting fractional roots defining the map.
+	\item \textbf{Factorization.} \texttt{ore\_algebra} reports no right factors of order $1$ for $\mathcal{L}$ in our run (hence no standard order-$1$ hypergeometric right factor in that sense).
+	\item \textbf{Ratio normalization.} \texttt{verify\_convergence.sage} checks (high precision) $\lim_N V'_N/U'_N = \zmark/6$ for the propagated pair $(U'_N,V'_N)$.
 \end{itemize}
 
-\section{Future Directions}
-Future work involves resolving the exact closed-form intersection connecting the evaluated limit ($1.28532\dots$) to explicit algebraic constants intertwined with $\zmark$. Additionally, while $N=4$ generates extreme Puiseux algebraic branches outside pure fractional-scaling forms, recovering higher convergence rates (e.g., $\Rho = 7.71$) necessitates the explicit recovery of $\Phi_4(x,y) = 0$ as a pure algebraic surface in $\mathbb{Q}[x,y]$.
+\section{Code and data}\label{sec:code}
+Scripts, the full operator, and verification code:\linebreak
+{\small\url{https://github.com/carlok/modular-zeta3-acceleration}}.
 
-\section{Code and Data Availability} \label{sec:code}
-The full degree-15, order-6 minimal recurrence difference operator, the SageMath script used to prove the absence of hypergeometric terms, and the associated extraction code are publicly available at: \url{https://github.com/carlok/modular-zeta3-acceleration}.
+\section*{Note on tooling}
+Algebraic extraction and code organization were assisted by large language models; numerical and factorization claims were checked against SageMath output.
 
-\section*{Methodological Note on AI Collaboration}
-The mathematical derivation, algorithmic extraction, and conceptual synthesis presented in this paper relied essentially on the continuous collaborative synthesis of two Large Language Models (Gemini 3.1 Pro High and Claude Opus 4.6), demonstrating the capability of automated systems to navigate topological inverse branch parameterizations.
-
-% ══════════════════════════════════════════════════════════════════════
 \begin{thebibliography}{9}
 	\bibitem{almkvist2006}
 	G.~Almkvist and W.~Zudilin, \emph{Differential equations, mirror maps and zeta values}, Mirror Symmetry V, AMS/IP Studies in Advanced Mathematics, 38:481--515, 2006.
@@ -88,12 +68,8 @@ The mathematical derivation, algorithmic extraction, and conceptual synthesis pr
 	\bibitem{apery1979}
 	R.~Ap\'ery, \emph{Irrationalit\'e de $\zeta(2)$ et $\zeta(3)$}, Ast\'erisque, 61:11--13, 1979.
 
-	\bibitem{mo454929}
-	MathOverflow Contributors, \emph{Ap\'ery's constant $\zeta(3)$ fastest convergent series}, \url{https://mathoverflow.net/questions/454929}.
-
 	\bibitem{wedeniwski1998}
 	S.~Wedeniwski, \emph{Fastest converging series for $\zeta(3)$}, derived via WZ acceleration, 1998.
-
 \end{thebibliography}
 
 \end{document}

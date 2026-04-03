@@ -1,26 +1,12 @@
 # Modular Zeta(3) Acceleration
 
-This repository provides an automated framework for discovering and verifying rapidly converging rational sequences for Apéry's constant $\zeta(3)$. By applying a degree-3 modular pullback to the Apéry differential equation, we have established a geometric convergence rate of **$\rho \approx 5.78$ digits per term**, rigorously exceeding the historic Wedeniwski benchmark ($\rho = 5.04$).
+Computational experiment: a **degree-3 modular pullback** of Apéry-type data produces a holonomic sequence converging to Apéry's constant $\zeta(3)$ at about **$\rho \approx 5.78$ digits per term** (empirically in the implementation) faster than Apéry's classical recurrence and than Wedeniwski's WZ benchmark ($\rho \approx 5.04$), but well below the strongest modular accelerations in the literature.
 
-## Theoretical Achievements
+**Main point (structural):** the minimal recurrence is **order 6** (dense coefficients, degree 15 in $n$). In our `ore_algebra` factorization run it has **no order-1 right factors**, so the sequence does **not** look like a classical low-order hypergeometric/WZ progression. That is **computational evidence**, not a general classification theorem.
 
-### 1. The Strict Non-Hypergeometric Proof
-Almost all famous series for $\zeta(3)$—including Apéry’s original, Zeilberger’s WZ methods, and the records by Zudilin/Guillera—rely on generalized hypergeometric terms that satisfy 1st or 2nd order recurrences.
+**Secondary check:** `verify_convergence.sage` confirms numerically $\lim_N V'_N/U'_N = \zeta(3)/6$ for the auxiliary pair in the chosen normalization; a proof from the operator alone is open.
 
-By using the `ore_algebra` package to factor our dense **order-6, degree-15 recurrence**, we proved it has **strictly zero right factors of order 1**. This confirms that this sequence exists in a completely different algebraic universe; it cannot be represented as a standard hypergeometric sum (binomial/factorial ratios), establishing a new structural class of sequences for $\zeta(3)$.
-
-### 2. The Unexplained Topological Offset Constant ($\approx 1.28532\dots$)
-The mapped functional ratio $V'_N / U'_N$ isolated in this project converges to a new, unexplained composite constant:
-$$\lim_{N \to \infty} \frac{V'_N}{U'_N} \approx 1.28532\dots$$
-This "singularity artifact" introduced by the fractional roots of the degree-3 Puiseux pullback remains an open problem. Identifying its exact closed form (likely intertwining $\zeta(3)$ with logarithms or algebraic roots) is a compelling new research direction in Calabi-Yau period theory.
-
-### 3. Bypassing the Modular Curve via Puiseux $q$-expansions
-Traditionally, extracting these series requires calculating the full, globally valid modular equation $\Phi_3(x,y)=0$, which is computationally prohibitive at higher degrees. 
-
-This project demonstrates a "shortcut" by using a topological inverse branch parameterization locally on the $q$-expansions ($x(y) = y^{1/3} + \mathcal{O}(y^{2/3})$) over $\mathbb{Q}$. This proves that pure linear algebra (rational-arithmetic elimination matrices) can substitute for massive polynomial surface computations.
-
-### 4. A New Paradigm for AI in Experimental Mathematics
-The derivation, algorithmic extraction, and conceptual synthesis of these results were achieved through the collaborative interaction of Large Language Models. Beyond formal proof verification, this project demonstrates AI's ability to navigate high-degree continuous modular mappings and synthesize complex topological pullbacks, effectively performing deep **Experimental Mathematics**.
+The short write-up is `draft_2026_03_31.tex`.
 
 ---
 
@@ -106,13 +92,13 @@ mamba env remove -n <unused-env-name> -y
 
 ## Testing
 
-**1. Prove Non-Hypergeometric Structure:**
+**1. Check factorization (non-hypergeometric in the Ore sense):**
 ```bash
 mamba run -n sage sage factor_operator.sage
 ```
 *Expected Output: Verification that the recurrence has zero order-1 right factors.*
 
-**2. Extreme 12,000+ Precision Bounds:**
+**2. Numerical convergence / ratio check:**
 ```bash
 mamba run -n sage sage verify_convergence.sage
 ```

@@ -6,7 +6,7 @@ up to N=6 to extract the precise initial conditions for the pullbacks U' and V'.
 Then we utilize the exact order-6 recurrence operator we discovered to formally
 and exact-rationally generate the sequence up to N=2000 in milliseconds!
 
-This conclusively proves the ratio V'/U' -> zeta(3)/6.
+Numerically verifies V'/U' -> zeta(3)/6 in the repository's normalization.
 """
 import os
 import sys
@@ -159,6 +159,6 @@ for N in [50, 200, 500, 1000, 1500, 1999]:
     print(f"   N={N:4d}: delta from zeta(3)/6 = {error.str(truncate=True)[:15]}e{error.log10().floor()} ...  | Effective rho = {rho_eff:.3f} digits/term")
 
 print("\nCONCLUSION:")
-print("The analytical convergence formally proves that the pulled back degree-3 progression algebraically")
-print("equals EXACTLY zeta(3)/6 utilizing its dedicated operator!")
+print("High-precision agreement of V/U with zeta(3)/6 (see errors above).")
+print("A fully rigorous proof from the Ore operator alone is separate from this numerical check.")
 print("=" * 60)
