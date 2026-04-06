@@ -1,0 +1,198 @@
+% Modern note inspired by Amdeberhan, EJC 3 (1996), #R13 (arXiv:math/9804126):
+% classical WZ series + clear benchmark table + modular pullback finding.
+% Build: pdflatex draft_zeta3_modern_structure.tex (twice for refs)
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{bookmark}
+
+\definecolor{accent}{RGB}{0,105,175}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent}
+
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\zmark}{\zeta(3)}
+\newcommand{\Rho}{\rho}
+
+\title{\bfseries $\zeta(3)$: Classical WZ Accelerants and a Modular Pullback Benchmark}
+\author{Carlo Perassi\thanks{Email: \href{mailto:carlo.perassi@gmail.com}{carlo.perassi@gmail.com}}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We recall Zeilberger's WZ summation template and explicit accelerated hypergeometric series for $\zmark$ due to Amdeberhan (building on Ap\'ery and Zeilberger), then record a \emph{computational} benchmark: a degree-$3$ modular pullback of Ap\'ery-type data yields about $\Rho \approx 5.78$ digits per term in implementation---between the classical WZ record ($\Rho \approx 5.04$) and the strongest modular/Picard--Fuchs methods in the literature. The associated minimal linear recurrence has \textbf{order $6$} and, in our \texttt{ore\_algebra} experiment, \textbf{no order-$1$ right factors} (hence no classical low-order hypergeometric certificate in that Ore sense). Claims about $\Rho$ and factorization are reproducible SageMath output, not general classification theorems.
+\end{abstract}
+
+\section{Introduction}
+
+Ap\'ery's irrationality proof for $\zmark$ is packaged with explicit series; Wilf--Zeilberger theory explains how to generate whole families of related identities and \emph{accelerated} series \cite{apery1979,zeilberger1993,amdeberhan1996}. Amdeberhan~\cite{amdeberhan1996} lists series obtained from a one-parameter WZ ansatz (parameter $s=1,2,3,\ldots$). This note fixes that classical picture in modern notation, then juxtaposes it with a separate automated construction (modular pullback) whose \textbf{benchmark rate} and \textbf{holonomic peculiarity} we tabulate.
+
+\section{WZ pairs and Zeilberger's summation identity}
+
+A bivariate function $A(n,k)$ is \emph{hypergeometric} (closed form) in $(n,k)$ if both
+$A(n{+}1,k)/A(n,k)$ and $A(n,k{+}1)/A(n,k)$ are rational functions of $(n,k)$. A pair $(F,G)$ of such functions is a \emph{WZ pair} if
+\begin{equation}\label{eq:wz}
+	F(n+1,k) - F(n,k) = G(n,k+1) - G(n,k).
+\end{equation}
+
+\begin{theorem}[Zeilberger {\cite[Theorem~7]{zeilberger1993}}]\label{thm:Z}
+	For any WZ pair $(F,G)$,
+	\begin{equation}\label{eq:Z-sum}
+		\sum_{n=0}^{\infty} G(n,0)
+		= \sum_{n=1}^{\infty} \bigl( F(n,n-1) + G(n-1,n-1) \bigr),
+	\end{equation}
+	whenever either side converges absolutely.
+\end{theorem}
+
+\begin{remark}
+	Equation~\eqref{eq:Z-sum} is the engine behind the explicit series below; certificates $(F,G)$ are produced algorithmically (classically: \texttt{EKHAD} and the \emph{A=B} framework \cite{ab}).
+\end{remark}
+
+\section{Classical accelerated series \texorpdfstring{(Amdeberhan's family, $s=1,2$)}{(Amdeberhan, s=1,2)}}
+
+The case $s=1$ recovers Ap\'ery's sum (see e.g.\ van der Poorten's account \cite{vdp}):
+\begin{equation}\label{eq:apery-sum}
+	\zmark = \frac{5}{2} \sum_{n=1}^{\infty} (-1)^{n-1} \,
+	\frac{1}{\displaystyle \binom{2n}{n}\, n^{3}}.
+\end{equation}
+
+For $s=2$, Amdeberhan~\cite{amdeberhan1996} gives
+\begin{equation}\label{eq:s2}
+	\zmark = \frac{1}{4} \sum_{n=1}^{\infty} (-1)^{n-1} \,
+	\frac{56n^{2} - 32n + 5}{(2n-1)^{2}} \,
+	\frac{1}{\displaystyle \binom{3n}{n}\binom{2n}{n}\, n^{3}}.
+\end{equation}
+Further values $s=3,4,\ldots$ yield analogous single-sum formulas with more complicated rational prefactors; see~\cite{amdeberhan1996}.
+
+\section{Modular pullback: explicit formulas}\label{sec:pullback}
+
+\begin{remark}[Same target, different normal form]
+	Equations \eqref{eq:apery-sum}--\eqref{eq:s2} are \emph{single convergent sums}: the $n$th summand is a fixed elementary expression (binomial factors and a rational function of~$n$). The degree-$3$ pullback below does \textbf{not} produce a short closed form of that kind for the $n$th term. Instead, $\zmark$ is specified by holonomic data---a composed series, a rational limit, and a minimal recurrence---written as clearly as possible in \eqref{eq:pullback-B}--\eqref{eq:z3-limit} and the paragraph on~$\mathcal{L}$.
+\end{remark}
+
+\paragraph{Pulled-back Ap\'ery series.}
+Let $(a_n)_{n\ge 0}$ be the Ap\'ery numbers for $\zmark$ and let $A(x)=\sum_{n\ge 0} a_n x^n \in \mathbb{Q}[[x]]$ be the associated generating series. Let $y$ be a modular chart parameter (concretely $y=q^{3}$ in the implementation) and let $x=x(y)$ be the branch of the degree-$3$ relation $\Phi_{3}(x,y)=0$ used in the construction. The \emph{accelerated} coefficients are the coefficients of the composed series
+\begin{equation}\label{eq:pullback-B}
+	\mathcal{B}(y) := A\bigl(x(y)\bigr) = \sum_{m\ge 0} b_m\, y^{m} \in \mathbb{Q}[[y]].
+\end{equation}
+Equivalently, in the $q$-chart, $b_m$ is the coefficient of $q^{3m}$ in $A(x(q))$ once $x$ is expanded in~$q$ (see \path{fast_pullback.sage}). This is the direct analogue of ``a series for $\zmark$'': the $b_m$ replace the hypergeometric summands in \eqref{eq:apery-sum}, but no binomial-ratio formula for $b_m$ is displayed here.
+
+\paragraph{Rational limit for $\zmark$ (verification normal form).}
+Let $(u_n,v_n)$ be the standard Ap\'ery auxiliary sequences and form the series $U(x)=\sum u_n x^n$, $V(x)=\sum v_n x^n$; compose with the same modular branch $x_q$ as in \path{verify_convergence.sage} to obtain coefficient sequences $(U'_N,V'_N)$ (Horner initialization, then recurrence with~$\mathcal{L}$). Then numerically
+\begin{equation}\label{eq:z3-limit}
+	\zmark = 6 \lim_{N\to\infty} \frac{V'_N}{U'_N}.
+\end{equation}
+Equation~\eqref{eq:z3-limit} is the closest analogue here to a one-line closed form like \eqref{eq:apery-sum}: it is exact as a limit, with $(U'_N,V'_N)$ defined constructively from the pullback.
+
+\paragraph{Minimal recurrence.}
+The sequences $b_m$ and $(U'_N,V'_N)$ (in the implementation) satisfy the same minimal linear recurrence: a unique operator $\mathcal{L}\in\mathbb{Q}[n]\langle S_n\rangle$ of \textbf{order $6$} with dense coefficient polynomials of degree up to $15$. This $\mathcal{L}$ is the explicit algebraic certificate (in Ore form) replacing a WZ pair; it is stored in the repository.
+
+\paragraph{Modular chart and convergence rate.}
+Ap\'ery's Calabi--Yau period equation is expressed in a Hauptmodul $x(\tau)$. The degree-$3$ substitution uses a formal Puiseux branch on $q$-expansions,
+\begin{equation}\label{eq:puiseux}
+	x(y) = y^{1/3} + \mathcal{O}(y^{2/3}), \qquad y = q^{3}.
+\end{equation}
+Two independent code paths build the same formal object: \path{fast_pullback.sage} (coefficients of $x$ via the explicit $\Phi_{3}$ polynomial iteration) and \path{verify_convergence.sage} ($x_{q}$ from $\eta$-product quotients). The reported geometric convergence rate is
+\begin{equation}\label{eq:rho-pullback}
+	\Rho = -\log_{10} \bigl\lvert x(3\tau_{0})\bigr\rvert \approx 5.78 \quad \text{digits per term.}
+\end{equation}
+
+\section{Benchmark: digits per term \texorpdfstring{$\Rho$}{rho}}
+
+Write $\Rho$ for the empirical base-$10$ digits gained per summation step in the dominant modular or hypergeometric parameter (as reported by the implementation or standard asymptotics for the classical templates). Table~\ref{tab:bench} compares \emph{representative} figures; the pullback row corresponds to \eqref{eq:rho-pullback}. Modular upper tiers follow Almkvist--Zudilin-type accelerations~\cite{almkvist2006}.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Representative convergence benchmarks for $\zmark$ (computational or classical asymptotics where indicated).}
+	\label{tab:bench}
+	\begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}X @{}}
+		\toprule
+		\textbf{Method} & \textbf{$\Rho$} & \textbf{Remark} \\
+		\midrule
+		Ap\'ery recurrence / series~\eqref{eq:apery-sum} & $\approx 1.40$ & Classical baseline. \\
+		Wedeniwski WZ benchmark & $\approx 5.04$ & Widely cited WZ record; informal ref.~\cite{wedeniwski1998}. \\
+		\textbf{Degree-$3$ modular pullback} (this work) & $\approx 5.78$ & SageMath pipeline; repository in \S\ref{sec:code}. \\
+		Strong modular / Picard--Fuchs (literature) & $\gg 5.8$ & E.g.\ \cite{almkvist2006}. \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+\normalsize
+
+\section{Peculiarity: holonomic structure (computational)}\label{sec:peculiar}
+
+Classical WZ accelerants~\eqref{eq:apery-sum}--\eqref{eq:s2} arise from low-order hypergeometric/WZ data. In contrast, for the pullback sequence:
+
+\begin{itemize}[leftmargin=*]
+	\item the \textbf{minimal} recurrence has order $6$ (not order~$1$ or $2$);
+	\item in our \texttt{ore\_algebra} factorization run, $\mathcal{L}$ admits \textbf{no right factors of order $1$};
+\end{itemize}
+hence, in the standard Ore sense over $\mathbb{Q}(n)\langle S_{n}\rangle$, there is \textbf{no classical order-$1$ hypergeometric right factor}. This is \emph{computational evidence} for this operator only, not a theorem that no closed form or different factorization exists in an extension field.
+
+The limit in \eqref{eq:z3-limit} is checked numerically in \path{verify_convergence.sage}; a proof from $\mathcal{L}$ alone is open.
+
+\section{Code and data}\label{sec:code}
+Scripts, the full operator $\mathcal{L}$, and verification are at\linebreak
+{\small\url{https://github.com/carlok/modular-zeta3-acceleration}}.
+
+\section*{Note on tooling}
+Algebraic extraction and code organization were assisted by large language models (iterative implementation/numerical checks in Sage). Claims in Table~\ref{tab:bench} and Section~\ref{sec:peculiar} were verified against reproducible Sage output.
+
+\begin{thebibliography}{99}
+
+\bibitem{ab}
+M.~Petkov\v{s}ek, H.~S.~Wilf, and D.~Zeilberger,
+\emph{A=B},
+A.~K.~Peters, 1996.
+
+\bibitem{almkvist2006}
+G.~Almkvist and W.~Zudilin,
+\emph{Differential equations, mirror maps and zeta values},
+Mirror Symmetry~V, AMS/IP Studies in Advanced Mathematics, 38 (2006), 481--515.
+
+\bibitem{amdeberhan1996}
+T.~Amdeberhan,
+\emph{Faster and faster convergent series for $\zeta(3)$},
+\emph{The Electronic Journal of Combinatorics} \textbf{3} (1996), \#R13.
+\texttt{arXiv:math/9804126}.
+
+\bibitem{apery1979}
+R.~Ap\'ery,
+\emph{Irrationalit\'e de $\zeta(2)$ et $\zeta(3)$},
+Ast\'erisque \textbf{61} (1979), 11--13.
+
+\bibitem{vdp}
+A.~van der Poorten,
+\emph{A proof that Euler missed\ldots\ Ap\'ery's proof of the irrationality of $\zeta(3)$},
+Math.\ Intelligencer \textbf{1} (1979), 195--203.
+
+\bibitem{wedeniwski1998}
+S.~Wedeniwski,
+\emph{Fastest converging series for $\zeta(3)$} (WZ acceleration),
+1998 preprint / web-circulated manuscript (informal bibliographic record).
+
+\bibitem{zeilberger1993}
+D.~Zeilberger,
+\emph{Closed form (pun intended!)},
+Contemporary Mathematics \textbf{143} (1993), 579--607.
+
+\end{thebibliography}
+
+\end{document}

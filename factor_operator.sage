@@ -48,8 +48,8 @@ try:
         for f in factors_ord1:
             print(f"      {f}")
     else:
-        print("   No order-1 right factors. The sequence is strictly NOT hypergeometric!")
-        print("   It cannot be represented as a finite sum of factorials/binomial expansions.")
+        print("   No order-1 right factors found in this ore_algebra run (Ore right factors).")
+        print("   So: no standard order-1 hypergeometric right factor in that sense—computational evidence only, not a classification theorem.")
         
     print("\n2. Searching for generic factorization into lower-order components...")
     # Factorize the entire operator into irreducible components
@@ -61,12 +61,12 @@ try:
     except Exception as e:
         print(f"   Full factorization failed or too complex: {e}")
 
-    print("\nCONCLUSION:")
+    print("\nCONCLUSION (same scope as the paper/README):")
     if not factors_ord1:
-        print("The 6th-order operator is irreducible to hypergeometric terms (WZ).")
-        print("This proves we have discovered an entirely new non-WZ arithmetic boundary!")
+        print("In this run, L has no order-1 right factors—consistent with not being a classical low-order hypergeometric/WZ certificate.")
+        print("This is computational evidence from one factorization call, not a proof that no closed form or different factorization exists.")
     else:
-        print("We found a lower-order reduction!")
+        print("Order-1 right factors were found; see output above.")
 
 except Exception as e:
     print(f"Error during symbolic execution: {e}")

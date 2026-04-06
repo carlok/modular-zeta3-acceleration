@@ -6,6 +6,12 @@ Computational experiment: a **degree-3 modular pullback** of Apéry-type data pr
 
 **Secondary check:** `verify_convergence.sage` confirms numerically $\lim_N V'_N/U'_N = \zeta(3)/6$ for the auxiliary pair in the chosen normalization; a proof from the operator alone is open.
 
+**Code paths:** `fast_pullback.sage` uses the explicit $\Phi_3$ polynomial iteration for the Hauptmodul branch in $y=q^3$; `verify_convergence.sage` builds the same modular input via a quotient of $\eta$-products in $q$—two independent implementations of the formal Puiseux/$q$-expansion picture in the draft.
+
+**Discovery tooling:** Algebraic extraction, refactoring, and file organization were assisted by large language models. The useful pattern was iterative *ping-pong*: propose a step, run Sage, read errors or numerics, compress the feedback, and repeat—not a one-shot answer. What matters for reproducibility is the committed Sage scripts and the TeX, not the chat logs.
+
+**Repository:** [https://github.com/carlok/modular-zeta3-acceleration](https://github.com/carlok/modular-zeta3-acceleration)
+
 The short write-up is `draft_2026_03_31.tex`.
 
 ---

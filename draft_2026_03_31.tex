@@ -27,7 +27,7 @@
 \maketitle
 
 \begin{abstract}
-We document a \emph{computational} pipeline: a degree-$3$ pullback of Ap\'ery-type data yields a rational sequence converging to Ap\'ery's constant $\zmark$ at a reported rate of about $\Rho \approx 5.78$ digits per term---faster than Ap\'ery's classical recurrence ($\Rho \approx 1.40$) and than Wedeniwski's WZ benchmark ($\Rho \approx 5.04$) \cite{apery1979,wedeniwski1998}, but far below the strongest modular/Picard--Fuchs accelerations in the literature \cite{almkvist2006}. The central point is \textbf{structural}: the minimal recurrence is dense of \textbf{order $6$} (coefficient degree $15$), and in our \texttt{ore\_algebra} factorization run it admits \textbf{no right factors of order $1$}---so, in the standard Ore sense, the sequence does not present the low-order hypergeometric face of classical WZ certificates. We do not claim a theorem that no closed form exists. Auxiliary ratio data $(U'_N,V'_N)$ match $\lim_N V'_N/U'_N=\zmark/6$ numerically (\texttt{verify\_convergence.sage}); a proof from the operator and pullback alone is left open.
+We document a \emph{computational} pipeline: a degree-$3$ pullback of Ap\'ery-type data yields a rational sequence converging to Ap\'ery's constant $\zmark$ at a reported rate of about $\Rho \approx 5.78$ digits per term---faster than Ap\'ery's classical recurrence ($\Rho \approx 1.40$) and than Wedeniwski's WZ benchmark ($\Rho \approx 5.04$) \cite{apery1979,wedeniwski1998}, but far below the strongest modular/Picard--Fuchs accelerations in the literature \cite{almkvist2006}. The central point is \textbf{structural}: the minimal recurrence is dense of \textbf{order $6$} (coefficient degree $15$), and in our \texttt{ore\_algebra} factorization run it admits \textbf{no right factors of order $1$}---so, in the standard Ore sense, the sequence does not present the low-order hypergeometric face of classical WZ certificates. We do not claim a theorem that no closed form exists. Auxiliary ratio data $(U'_N,V'_N)$ match $\lim_N V'_N/U'_N=\zmark/6$ numerically (\path{verify_convergence.sage}); a proof from the operator and pullback alone is left open.
 \end{abstract}
 
 \section{Context and claim}
@@ -43,6 +43,9 @@ Ap\'ery's framework ties $\zmark$ to a Calabi--Yau period equation in a Hauptmod
 \end{equation}
 to avoid building the full bivariate modular surface $\Phi_3(x,y)=0$ for $N=3$. Rational elimination on pulled-back coefficients yields a minimal linear difference operator $\mathcal{L} \in \mathbb{Q}[n]\langle S_n\rangle$ of order $6$ with dense coefficient polynomials of degree up to $15$. The full explicit $\mathcal{L}$ is in the repository (Section~\ref{sec:code}).
 
+\paragraph{Implementation variants (same formal object).}
+The accompanying code uses two independent constructions of the modular input: \path{fast_pullback.sage} expands the branch using the explicit degree-$3$ relation $\Phi_3(x,y)=0$ via a fixed polynomial iteration for the coefficients of $x$ in $y=q^3$; \path{verify_convergence.sage} instead builds the Hauptmodul coordinate $x_q$ as a quotient of Dedekind $\eta$-products in~$q$, then matches the recurrence to high precision. Both are consistent with the Puiseux/$q$-expansion viewpoint above; we separate them here because the LaTeX sketch does not distinguish these two computational paths.
+
 The geometric convergence rate reported by the implementation is
 \begin{equation}
 	\Rho = -\log_{10}|x(3\tau_0)| \approx 5.78 \text{ digits per term.}
@@ -51,15 +54,22 @@ The geometric convergence rate reported by the implementation is
 \section{Evidence}
 \begin{itemize}
 	\item \textbf{Factorization.} \texttt{ore\_algebra} reports no right factors of order $1$ for $\mathcal{L}$ in our run (hence no standard order-$1$ hypergeometric right factor in that sense).
-	\item \textbf{Ratio normalization.} \texttt{verify\_convergence.sage} checks (high precision) $\lim_N V'_N/U'_N = \zmark/6$ for the propagated pair $(U'_N,V'_N)$.
+	\item \textbf{Ratio normalization.} \path{verify_convergence.sage} checks (high precision) $\lim_N V'_N/U'_N = \zmark/6$ for the propagated pair $(U'_N,V'_N)$.
 \end{itemize}
 
 \section{Code and data}\label{sec:code}
-Scripts, the full operator, and verification code:\linebreak
+Scripts, the full operator, and verification code are at\linebreak
 {\small\url{https://github.com/carlok/modular-zeta3-acceleration}}.
 
-\section*{Note on tooling}
-Algebraic extraction and code organization were assisted by large language models; numerical and factorization claims were checked against SageMath output.
+\section*{Note on tooling and discovery}
+\paragraph{Large language models.}
+Algebraic extraction, refactoring, and code organization were assisted by large language models. The workflow was not a single prompt: it relied on repeated \emph{ping-pong} rounds---proposing a modular or operator-theoretic step, implementing or sketching it in Sage, inspecting failures or numerical checks, and feeding condensed corrections back---until the degree-$3$ pullback, the minimal recurrence, and the factorization experiment stabilized. That exploratory loop is part of how the pipeline was found; this PDF records the resulting statements and code, not the full chat history.
+
+\paragraph{Verification.}
+Reported digits-per-term behavior, factorization output, and floating-point limits were checked against reproducible SageMath runs (\path{verify_convergence.sage}, \path{factor_operator.sage}); they are computational evidence, not proofs of classification for all related operators.
+
+\paragraph{Bibliographic note on Wedeniwski.}
+The series attributed to Wedeniwski~\cite{wedeniwski1998} is widely cited from a 1998 preprint or secondary summaries; a stable journal volume and pagination are not pinned down in this note's bibliography. The citation below is intentionally informal and should be replaced if a definitive reference is required.
 
 \begin{thebibliography}{9}
 	\bibitem{almkvist2006}
@@ -69,7 +79,7 @@ Algebraic extraction and code organization were assisted by large language model
 	R.~Ap\'ery, \emph{Irrationalit\'e de $\zeta(2)$ et $\zeta(3)$}, Ast\'erisque, 61:11--13, 1979.
 
 	\bibitem{wedeniwski1998}
-	S.~Wedeniwski, \emph{Fastest converging series for $\zeta(3)$}, derived via WZ acceleration, 1998.
+	S.~Wedeniwski, \emph{Fastest converging series for $\zeta(3)$} (WZ acceleration), 1998 preprint / web-circulated manuscript; often cited without a standard journal article---treat as informal secondary reference until a canonical bibliographic record is fixed.
 \end{thebibliography}
 
 \end{document}
